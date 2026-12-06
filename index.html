@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#58cc02">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Traductor Algebraico</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--g:#58cc02;--gd:#46a302;--b:#1cb0f6;--bd:#1899d6;--y:#ffc800;--yd:#e0a800;--o:#ff9600;--od:#d97d00;--r:#ff4b4b;--ink:#2b3a4a;--mut:#7b8794;--bg:#f3f8ff;--line:#e3eaf3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+#app{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:linear-gradient(180deg,#e3f4ff 0,var(--bg) 260px)}
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border-bottom:2px solid var(--line)}
+.stat{display:flex;align-items:center;gap:6px;font-weight:900;font-size:16px;padding:6px 12px;border-radius:999px;background:#fff;border:2px solid var(--line)}
+.main{flex:1;padding:16px 16px 110px}
+.center{text-align:center}
+.btn{--c:var(--g);--s:var(--gd);display:block;width:100%;border:0;border-radius:16px;padding:15px 18px;margin-top:12px;font:inherit;font-weight:900;font-size:16px;letter-spacing:.6px;text-transform:uppercase;color:#fff;background:var(--c);box-shadow:0 5px 0 var(--s);cursor:pointer;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--s)}
+.btn.blue{--c:var(--b);--s:var(--bd)}.btn.orange{--c:var(--o);--s:var(--od)}
+.btn.ghost{--c:#fff;--s:var(--line);color:var(--b);border:2px solid var(--line)}
+.btn.red{--c:var(--r);--s:#d93a3a}
+.btn:disabled{--c:#e5e5e5;--s:#cfcfcf;color:#aeb4bb;cursor:default}
+.card{background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:20px;padding:14px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:12px}.grow{flex:1}.mut{color:var(--mut);font-size:14px;font-weight:700}
+.hero{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.mini{width:84px;flex:none}.mini svg,.big svg{width:100%;height:auto;display:block}
+.big{width:170px;margin:10px auto}
+.bubble{position:relative;flex:1;background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;font-weight:800;line-height:1.35}
+.bubble:before{content:"";position:absolute;left:-10px;top:26px;width:16px;height:16px;background:#fff;border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
+.bubble small{display:block;color:var(--mut);font-weight:800;margin-bottom:4px}
+.q{font-size:21px;color:var(--ink)}
+.path{position:relative;display:flex;flex-direction:column;align-items:center;gap:30px;padding:24px 0 20px}
+.path:before{content:"";position:absolute;top:40px;bottom:70px;left:50%;border-left:6px dotted #cddff0}
+.nw{position:relative;display:flex;flex-direction:column;align-items:center}
+.node{--c:var(--g);--s:var(--gd);width:86px;height:86px;border-radius:50%;border:0;display:grid;place-items:center;font:inherit;font-weight:900;font-size:34px;color:#fff;background:var(--c);box-shadow:0 8px 0 var(--s);cursor:pointer;position:relative}
+.node:active{transform:translateY(5px);box-shadow:0 3px 0 var(--s)}
+.node.locked{--c:#dbe1e8;--s:#b9c2cd;font-size:30px}.node.done{--c:var(--y);--s:var(--yd)}
+.node.now{animation:pulse 1.6s infinite}
+.lbl{font-weight:900;font-size:14px;margin-top:14px;text-align:center}.stars{font-size:18px;letter-spacing:2px}
+.go{position:absolute;top:-34px;background:#fff;color:var(--g);border:2px solid var(--line);border-radius:12px;padding:3px 10px;font-weight:900;font-size:13px;animation:bob 1.2s infinite}
+.nav{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:auto;display:flex;background:#fff;border-top:2px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:6}
+.nav button{flex:1;border:0;background:none;font:inherit;font-weight:900;font-size:12px;color:var(--mut);padding:6px;border-radius:14px;cursor:pointer}
+.nav button span{display:block;font-size:22px}.nav button.on{color:var(--b);background:#ddf4ff}
+.lhead{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 14px 6px}
+.lhead .x{border:0;background:none;font-size:22px;color:var(--mut);cursor:pointer;font-weight:900}
+.bar{flex:1;height:16px;background:#e5e5e5;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g),#8be61f);border-radius:99px;transition:width .4s}
+.chip{display:inline-block;background:#fff4cc;border:2px solid #ffe28a;color:#8a6500;font-weight:900;font-size:13px;border-radius:99px;padding:4px 12px;margin-bottom:12px}
+.qrow{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:15px;margin-bottom:12px;border-radius:16px;border:2px solid var(--line);border-bottom-width:5px;background:#fff;font:inherit;font-weight:900;font-size:22px;color:var(--ink);cursor:pointer}
+.opt .k{width:30px;height:30px;border-radius:9px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;color:var(--mut);flex:none}
+.opt.sel{border-color:var(--b);background:#ddf4ff;color:var(--bd)}
+.opt.good,.mt.good,.line.good,.inp.good{border-color:var(--g);background:#e6ffd0;color:var(--gd)}
+.opt.wrong,.line.wrong,.inp.wrong{border-color:var(--r);background:#ffe3e3;color:#c62d2d}
+.line{min-height:64px;border:2px dashed #b9c8da;border-radius:16px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px;background:#fff}
+.line.empty:before{content:"Toca las fichas para armar la expresión";color:var(--mut);font-weight:700;font-size:14px}
+.tray{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.tok{min-width:54px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);border-bottom-width:5px;background:#fff;font:inherit;font-weight:900;font-size:24px;color:var(--ink);cursor:pointer}
+.line .tok{border-color:var(--b);background:#ddf4ff;color:var(--bd)}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mgrid>div{display:flex;flex-direction:column;gap:12px}
+.mt{padding:14px 10px;border-radius:16px;border:2px solid var(--line);border-bottom-width:5px;background:#fff;font:inherit;font-weight:800;font-size:15px;color:var(--ink);cursor:pointer;min-height:68px}
+.mt.mx{font-size:22px;font-weight:900}.mt.sel{border-color:var(--b);background:#ddf4ff}.mt:disabled{opacity:1}
+.inp{width:100%;font:inherit;font-weight:900;font-size:26px;text-align:center;padding:14px;border-radius:16px;border:2px solid var(--line);border-bottom-width:5px;outline:0;color:var(--ink);background:#fff}
+.inp:focus{border-color:var(--b)}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.pad button{padding:12px 0;border-radius:12px;border:2px solid var(--line);border-bottom-width:4px;background:#fff;font:inherit;font-weight:900;font-size:20px;color:var(--ink);cursor:pointer}
+.foot{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:auto;padding:14px 16px calc(16px + env(safe-area-inset-bottom));background:#fff;border-top:2px solid var(--line);z-index:6}
+.foot .btn{margin-top:10px}.foot>.btn:first-child{margin-top:0}
+.foot.ok{background:#d9ffb8}.foot.bad{background:#ffe7cc}
+.fbh{font-weight:900;font-size:20px}.foot.ok .fbh{color:var(--gd)}.foot.bad .fbh{color:#c46a00}
+.fbt{font-weight:700;font-size:15px;line-height:1.4;margin-top:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.box{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px;font-weight:900}.box b{display:block;font-size:26px}
+h1{margin:6px 0;font-size:28px}h2{font-size:19px;margin:18px 0 10px}p{line-height:1.5;font-weight:600}
+.bdg{width:44px;height:44px;border-radius:50%;background:var(--y);display:grid;place-items:center;font-weight:900;color:#fff;font-size:20px;flex:none}
+.dots{display:flex;justify-content:center;gap:8px;margin:14px 0}.dots i{width:10px;height:10px;border-radius:50%;background:#d5dde6}.dots i.on{background:var(--g);width:26px;border-radius:9px}
+.ov{position:fixed;inset:0;background:rgba(20,30,45,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:520px;background:#fff;border-radius:26px 26px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));animation:up .25s}
+.ex{background:#f1f7ff;border-radius:14px;padding:12px;font-weight:800;margin:12px 0}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#2b3a4a;color:#fff;padding:10px 16px;border-radius:14px;font-weight:800;z-index:30;max-width:90%;text-align:center;animation:up .25s}
+.cf{position:fixed;inset:0;pointer-events:none;z-index:40}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes pulse{0%,100%{box-shadow:0 8px 0 var(--s),0 0 0 0 rgba(88,204,2,.5)}50%{box-shadow:0 8px 0 var(--s),0 0 0 16px rgba(88,204,2,0)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(()=>{
+'use strict';
+/* ========== Utilidades ========== */
+const KEY='traductor-algebraico-v1';
+const app=document.getElementById('app');
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dstr(new Date());
+const yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)};
+function h(tag,props,...kids){const e=document.createElement(tag);for(const k in props||{}){const v=props[k];if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}kids.flat().forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:document.createTextNode(c))});return e}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const shake=el=>{el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')};
+const vib=()=>{try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}};
+function toast(t){const e=h('div',{class:'toast'},t);document.body.append(e);setTimeout(()=>e.remove(),2600)}
+function pretty(s){return s.replace(/\*/g,'').replace(/\^2/g,'²').replace(/\s*([+-])\s*/g,(m,o)=>' '+(o==='-'?'−':'+')+' ')}
+
+/* ========== Mascota (SVG incrustado) ========== */
+function fox(mood){
+ const m={happy:'M48 90Q60 103 72 90',think:'M52 93Q60 95 68 91',sad:'M50 97Q60 87 70 97'}[mood||'happy'];
+ return '<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="111" rx="34" ry="6" fill="#0002"/><path d="M20 52L26 8L58 30Z" fill="#ff8a1f"/><path d="M100 52L94 8L62 30Z" fill="#ff8a1f"/><path d="M28 40L30 20L45 31Z" fill="#ffd2a6"/><path d="M92 40L90 20L75 31Z" fill="#ffd2a6"/><path d="M12 64Q12 28 60 28Q108 28 108 64Q108 102 60 106Q12 102 12 64Z" fill="#ff8a1f"/><path d="M16 70Q40 62 60 84Q80 62 104 70Q98 102 60 106Q22 102 16 70Z" fill="#fff"/><circle cx="42" cy="60" r="9" fill="#fff"/><circle cx="78" cy="60" r="9" fill="#fff"/><circle cx="44" cy="62" r="5" fill="#2b3a4a"/><circle cx="80" cy="62" r="5" fill="#2b3a4a"/><circle cx="46" cy="60" r="1.8" fill="#fff"/><circle cx="82" cy="60" r="1.8" fill="#fff"/><ellipse cx="60" cy="81" rx="7" ry="5" fill="#2b3a4a"/><path d="'+m+'" fill="none" stroke="#2b3a4a" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="38" r="9" fill="#ffc800"/><text x="60" y="43" font-size="13" font-weight="900" text-anchor="middle" fill="#2b3a4a" font-family="Arial">x</text></svg>';
+}
+
+/* ========== Confeti ========== */
+function confetti(n){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const c=h('canvas',{class:'cf'});document.body.append(c);
+ const w=c.width=innerWidth,hh=c.height=innerHeight,x=c.getContext('2d');
+ const cols=['#58cc02','#1cb0f6','#ffc800','#ff9600','#ff4b4b','#8b5cf6'];
+ const P=Array.from({length:n},()=>({x:w/2,y:hh*.55,vx:(Math.random()-.5)*15,vy:-Math.random()*15-4,r:Math.random()*6+4,c:cols[Math.random()*6|0],a:Math.random()*6,va:(Math.random()-.5)*.4}));
+ let t=0;(function f(){x.clearRect(0,0,w,hh);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);x.restore()});if(++t<110)requestAnimationFrame(f);else c.remove()})();
+}
+
+/* ========== Estado y guardado (localStorage) ========== */
+const def=()=>({xp:0,streak:0,last:'',hearts:3,hd:'',done:{},miss:{},tutorial:false});
+let S=def();
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S=Object.assign(def(),o)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function daily(){if(S.hd!==today()){S.hearts=3;S.hd=today();save()}}
+const curStreak=()=>(S.last===today()||S.last===yest())?S.streak:0;
+function touchStreak(){const t=today();if(S.last===t)return;S.streak=(S.last===yest())?S.streak+1:1;S.last=t}
+function loseHeart(){
+ if(S.hearts>0){S.hearts--;if(S.hearts===0)toast('Sin vidas ❤️. Puedes seguir practicando; se recargan mañana.')}
+ save();const e=document.querySelector('.hearts');if(e)e.textContent='❤️ '+S.hearts;
+}
+
+/* ========== Verificación matemática (equivalencia algebraica) ========== */
+function norm(s){
+ s=String(s).toLowerCase().replace(/\s+/g,'').replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/,/g,'.').replace(/²/g,'^2').replace(/\^/g,'**');
+ if(!/^[0-9x+\-*/().]+$/.test(s)||/\/[\/*]/.test(s)||!/x/.test(s))return null;
+ return s.replace(/(\d|\)|x)(?=x|\()/g,'$1*').replace(/\)(?=\d)/g,')*');
+}
+function ev(s,x){try{return new Function('x','return ('+s+')')(x)}catch(e){return NaN}}
+function same(user,target){
+ const u=norm(user),t=norm(target);if(u===null||t===null)return false;
+ return [2,3,5,7,-4,11,0.5].every(x=>{const a=ev(u,x),b=ev(t,x);return isFinite(a)&&isFinite(b)&&Math.abs(a-b)<1e-9});
+}
+
+/* ========== Contenido: 5 niveles x 5 ejercicios ========== */
+const C=(q,a,w,why)=>({k:'c',q,a,o:[a,...w],why});
+const B=(q,a,t,why)=>({k:'b',q,a,t,why});
+const M=(p,why)=>({k:'m',p,why});
+const W=(q,a,why)=>({k:'w',q,a,why});
+const LEVELS=[
+{n:1,name:'Una operación',desc:'Frases con una sola operación: sumar, doble, mitad y cuadrado.',ej:['un número aumentado en 7','x + 7'],ex:[
+ C('un número aumentado en 7','x+7',['7*x','x-7','7-x'],'«Aumentado en» significa sumar. Como x es un número cualquiera, le sumamos 7: x + 7.'),
+ B('la suma de un número y 8','x+8',['8','-','x','+','2'],'«La suma» une con +. «Un número» es x, entonces: x + 8.'),
+ M([['el doble de un número','2*x'],['la mitad de un número','x/2'],['el cuadrado de un número','x^2']],'El doble se multiplica por 2 (2x), la mitad se divide entre 2 (x/2) y el cuadrado es x · x = x².'),
+ C('el cuadrado de un número','x^2',['2*x','x+2','x/2'],'Elevar al cuadrado es multiplicar el número por sí mismo: x · x = x². No es 2x, eso es el doble.'),
+ W('la suma de un número y 12','x+12','Suma de x y 12: x + 12. También vale 12 + x, porque sumar no depende del orden.')]},
+{n:2,name:'Resta y orden',desc:'En la resta el orden importa: x − 3 no es lo mismo que 3 − x.',ej:['3 menos que un número','x − 3'],ex:[
+ C('un número disminuido en 4','x-4',['4-x','x+4','4*x'],'«Disminuido en» significa restar. A x le quitamos 4: x − 4.'),
+ B('3 menos que un número','x-3',['3','x','-','+','5'],'«3 menos que un número»: al número le quitamos 3, así que es x − 3 (no 3 − x). En la resta el orden importa.'),
+ M([['la diferencia entre un número y 3','x-3'],['el triple de un número','3*x'],['5 menos que un número','x-5']],'«Diferencia entre un número y 3»: primero el número y luego 3 (x − 3). El triple es 3x. «5 menos que» quita 5 al número: x − 5.'),
+ C('la diferencia entre 3 y un número','3-x',['x-3','3+x','3*x'],'Aquí el 3 se nombra primero: 3 − x. Compárala con «la diferencia entre un número y 3», que es x − 3.'),
+ W('el triple de un número','3*x','El triple es multiplicar por 3: 3x (se lee «3 por x»).')]},
+{n:3,name:'Dos operaciones',desc:'Primero se escribe la operación del número y después lo que se suma o resta.',ej:['el triple de un número, aumentado en 5','3x + 5'],ex:[
+ C('el triple de un número, aumentado en 5','3*x+5',['3*x-5','3*(x+5)','5*x+3'],'Primero el triple del número (3x) y después se suma 5: 3x + 5.'),
+ B('el doble de un número, disminuido en 4','2*x-4',['4','-','2','+','x'],'El doble de x es 2x; «disminuido en 4» resta 4: 2x − 4.'),
+ C('la mitad de un número, más 6','x/2+6',['x/2-6','2*x+6','x/6+2'],'La mitad de x es x/2; luego se suma 6: x/2 + 6.'),
+ M([['el cuádruple de un número, aumentado en 1','4*x+1'],['el triple de un número, disminuido en 2','3*x-2'],['la mitad de un número, aumentado en 3','x/2+3']],'Se escribe primero la operación del número (4x, 3x, x/2) y después se suma o resta lo que dice «aumentado» o «disminuido».'),
+ W('el doble de un número, aumentado en 9','2*x+9','Doble de x: 2x. Aumentado en 9: 2x + 9.')]},
+{n:4,name:'Paréntesis',desc:'Cuando se opera con toda una suma o diferencia, esta va entre paréntesis.',ej:['el triple de la suma de un número y 5','3(x + 5)'],ex:[
+ C('el triple de la suma de un número y 5','3*(x+5)',['3*x+5','x+15','15*x'],'«El triple de la suma»: primero se suma (x + 5) y esa suma se multiplica por 3. Se necesita paréntesis: 3(x + 5).'),
+ C('el triple de un número aumentado en 5','3*x+5',['3*(x+5)','x+15','5*x+3'],'Aquí solo el número se triplica y luego se suma 5: 3x + 5. En 3(x + 5) se triplica toda la suma.'),
+ B('el doble de la diferencia entre un número y 1','2*(x-1)',['1',')','2','-','(','x','+'],'«El doble de la diferencia»: la resta x − 1 va entre paréntesis y se multiplica por 2: 2(x − 1).'),
+ M([['el doble de la suma de un número y 3','2*(x+3)'],['el doble de un número, aumentado en 3','2*x+3'],['la mitad de la suma de un número y 6','(x+6)/2']],'Si la frase dice «de la suma» o «de la diferencia», esa operación va entre paréntesis. La mitad de la suma: (x + 6)/2.'),
+ W('el cuádruple de la suma de un número y 2','4*(x+2)','Primero la suma x + 2 entre paréntesis y todo se multiplica por 4: 4(x + 2). También se acepta 4x + 8, que es equivalente.')]},
+{n:5,name:'Problemas cotidianos',desc:'Edades, dinero y compras: x es el dato desconocido (un número cualquiera).',ej:['Ana tiene x años y su hermano tiene 3 más','x + 3'],ex:[
+ C('Ana tiene x años y su hermano tiene 3 más. ¿Cuál es la edad del hermano?','x+3',['x-3','3*x','x/3'],'«3 más» significa sumar 3 a la edad de Ana: x + 3.'),
+ C('Un cuaderno cuesta x pesos. ¿Cuánto cuestan 4 cuadernos?','4*x',['x+4','x/4','4-x'],'Cuatro cuadernos del mismo precio: se multiplica 4 por x: 4x.'),
+ B('Luis tiene x pesos y compra un dulce de 1500 pesos. ¿Cuánto dinero le queda?','x-1500',['1500','x','-','+','2'],'Gastar es restar: lo que tenía menos lo que pagó: x − 1500.'),
+ M([['Mateo tiene x años y su papá tiene el doble','2*x'],['Sara tiene x años y su prima tiene 5 menos','x-5'],['Una libra de arroz cuesta x pesos. ¿Cuánto cuestan 3 libras?','3*x']],'El doble es 2x; «5 menos» resta 5 (x − 5); 3 libras al mismo precio: 3x.'),
+ W('Un cuaderno cuesta x pesos y un lápiz cuesta 800 pesos. ¿Cuánto cuestan 2 cuadernos y 1 lápiz?','2*x+800','Dos cuadernos: 2x. Más el lápiz: + 800. Total: 2x + 800.')]}
+];
+const prep=e=>{const c=Object.assign({},e);if(e.k==='c')c.opts=shuffle(e.o);if(e.k==='m')c.right=shuffle(e.p.map(p=>p[1]));return c};
+
+/* ========== Navegación ========== */
+let tab='home',L=null,inst=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e});
+const top=()=>h('div',{class:'top'},h('div',{class:'stat'},'🔥 '+curStreak()),h('div',{class:'stat'},'⭐ '+S.xp+' XP'),h('div',{class:'stat hearts'},'❤️ '+S.hearts));
+const nav=()=>h('nav',{class:'nav'},[['home','🏠','Aprender'],['prog','📊','Progreso'],['help','❓','Ayuda']].map(([k,i,t])=>h('button',{class:tab===k?'on':'',onclick:()=>go(k)},h('span',{},i),t)));
+function shell(...c){app.replaceChildren(top(),h('div',{class:'main'},...c),nav());window.scrollTo(0,0)}
+function go(v){daily();tab=v;L=null;({home:homeView,prog:progView,help:helpView})[v]()}
+
+/* ========== Tutorial ========== */
+function tutorial(s){
+ const T=[['¡Hola, soy Zeta!','Te ayudo a traducir frases de la vida diaria al lenguaje algebraico.'],['La letra x','x representa un número cualquiera. Por ejemplo, «un número aumentado en 7» se escribe x + 7.'],['Aprende sin presión','Cada lección tiene 5 ejercicios. Si fallas, te explico por qué y sigues. ¡Gana XP, racha 🔥 y estrellas!']];
+ const end=()=>{S.tutorial=true;save();go('home')};
+ app.replaceChildren(h('div',{class:'main center',style:'padding-top:40px'},h('div',{class:'big',html:fox(s===1?'think':'happy')}),h('h1',{},T[s][0]),h('p',{},T[s][1]),h('div',{class:'dots'},T.map((_,i)=>h('i',{class:i===s?'on':''}))),h('button',{class:'btn',onclick:()=>s<2?tutorial(s+1):end()},s<2?'Siguiente':'¡Empezar!'),s<2&&h('button',{class:'btn ghost',onclick:end},'Omitir tutorial')));
+}
+
+/* ========== Inicio: mapa de niveles ========== */
+function homeView(){
+ const first=LEVELS.find(l=>!S.done[l.n]);
+ const msg=!S.xp?'¡Vamos a traducir frases a álgebra! Recuerda: x es un número cualquiera.':['¡Tú puedes! 💪','Cada ejercicio te hace más fuerte en álgebra.','Recuerda: x es un número cualquiera.','¡Buen ritmo! Sigue así 🔥'][Math.random()*4|0];
+ const off=[0,-52,-18,44,8];
+ const path=h('div',{class:'path'},LEVELS.map(l=>{
+  const done=S.done[l.n],open=l.n===1||S.done[l.n-1],now=first&&first.n===l.n;
+  const nd=h('button',{class:'node '+(done?'done':open?'':'locked')+(now?' now':''),'aria-label':'Nivel '+l.n,onclick:()=>open?sheet(l):(shake(nd),toast('Completa el nivel anterior para desbloquearlo 🔒'))},done?'✓':open?String(l.n):'🔒');
+  return h('div',{class:'nw',style:'transform:translateX('+off[l.n-1]+'px)'},now&&h('div',{class:'go'},'¡EMPIEZA!'),nd,h('div',{class:'lbl'},l.name),done&&h('div',{class:'stars'},'⭐'.repeat(done.stars)+'☆'.repeat(3-done.stars)));
+ }));
+ shell(h('div',{class:'hero'},h('div',{class:'mini',html:fox('happy')}),h('div',{class:'bubble'},msg)),path);
+}
+function sheet(l){
+ const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)ov.remove()}},h('div',{class:'sheet'},h('h1',{},'Nivel '+l.n+': '+l.name),h('p',{},l.desc),h('div',{class:'ex'},'«'+l.ej[0]+'» → '+l.ej[1]),h('div',{class:'chip'},'x = un número cualquiera'),h('button',{class:'btn',onclick:()=>{ov.remove();startLesson(l.n)}},S.done[l.n]?'Repetir nivel':'Empezar'),h('button',{class:'btn ghost',onclick:()=>ov.remove()},'Cerrar')));
+ app.append(ov);
+}
+
+/* ========== Lección ========== */
+function startLesson(n){daily();L={n,i:0,ok:0,xp:0,ex:LEVELS[n-1].ex.map(prep)};renderLesson()}
+function renderLesson(){
+ const e=L.ex[L.i];L.st='ask';L.err=0;L.sel=null;L.built=[];
+ const bar=h('i',{style:'width:'+L.i*20+'%'});
+ const body=h('div',{class:'main',style:'padding-bottom:210px'});
+ const foot=h('div',{class:'foot'});
+ const btn=h('button',{class:'btn',disabled:'',onclick:()=>check()},'Comprobar');
+ foot.append(btn);
+ const setReady=r=>{btn.disabled=!r};
+ const ins={c:'Elige la expresión correcta',b:'Ordena las fichas para formar la expresión',m:'Empareja cada frase con su expresión',w:'Escribe la expresión algebraica'}[e.k];
+ const q=e.k==='m'?'':(L.n<5?'«'+e.q+'»':e.q);
+ body.append(h('div',{class:'chip'},'x = un número cualquiera'),h('div',{class:'qrow'},h('div',{class:'mini',html:fox('think')}),h('div',{class:'bubble'},h('small',{},ins),q&&h('div',{class:'q'},q))));
+ let ui,verify,reveal;
+ if(e.k==='c'){
+  ui=h('div');
+  const bs=e.opts.map((o,i)=>h('button',{class:'opt',onclick:()=>{if(L.st!=='ask')return;L.sel=i;bs.forEach((b,j)=>b.classList.toggle('sel',j===i));setReady(true)}},h('span',{class:'k'},i+1),pretty(o)));
+  ui.append(...bs);
+  verify=()=>e.opts[L.sel]===e.a;
+  reveal=()=>bs.forEach((b,j)=>{b.classList.remove('sel');if(e.opts[j]===e.a)b.classList.add('good');else if(j===L.sel)b.classList.add('wrong')});
+ }else if(e.k==='b'){
+  const line=h('div',{class:'line'}),tray=h('div',{class:'tray'});
+  const bs=e.t.map((t,i)=>h('button',{class:'tok',onclick:()=>{if(L.st!=='ask')return;const p=L.built.indexOf(i);p<0?L.built.push(i):L.built.splice(p,1);draw()}},t==='-'?'−':t));
+  const draw=()=>{line.replaceChildren(...L.built.map(j=>bs[j]));tray.replaceChildren(...bs.filter((_,j)=>!L.built.includes(j)));line.classList.toggle('empty',!L.built.length);setReady(L.built.length>0)};
+  draw();ui=h('div',{},line,tray);
+  verify=()=>same(L.built.map(j=>e.t[j]).join(''),e.a);
+  reveal=ok=>line.classList.add(ok?'good':'wrong');
+ }else if(e.k==='w'){
+  const inp=h('input',{class:'inp',type:'text',autocomplete:'off',autocapitalize:'off',spellcheck:'false',placeholder:'Ej: 2x + 1',oninput:()=>setReady(inp.value.trim()!==''),onkeydown:ev=>{if(ev.key==='Enter'&&!btn.disabled)check()}});
+  const pad=h('div',{class:'pad'},['x','+','−','×','÷','(',')','²','⌫'].map(t=>h('button',{onclick:()=>{if(L.st!=='ask')return;inp.value=t==='⌫'?inp.value.slice(0,-1):inp.value+t;setReady(inp.value.trim()!=='')}},t)));
+  ui=h('div',{},inp,pad);
+  verify=()=>same(inp.value,e.a);
+  reveal=ok=>{inp.classList.add(ok?'good':'wrong');inp.readOnly=true};
+ }else{
+  let sel=null,done=0;
+  const lb=e.p.map((p,i)=>h('button',{class:'mt',onclick:()=>{if(L.st!=='ask'||lb[i].disabled)return;sel=i;lb.forEach((b,j)=>b.classList.toggle('sel',j===i&&!b.disabled))}},p[0]));
+  const rb=e.right.map((r,j)=>h('button',{class:'mt mx',onclick:()=>{
+   if(L.st!=='ask'||rb[j].disabled||sel===null)return;
+   if(r===e.p[sel][1]){rb[j].classList.add('good');lb[sel].classList.remove('sel');lb[sel].classList.add('good');rb[j].disabled=lb[sel].disabled=true;sel=null;if(++done===e.p.length)resolve(L.err===0,true)}
+   else{L.err++;shake(rb[j]);shake(lb[sel]);vib();if(L.err===1)loseHeart()}
+  }},pretty(r)));
+  ui=h('div',{class:'mgrid'},h('div',{},lb),h('div',{},rb));
+  verify=()=>true;reveal=()=>{};
+ }
+ body.append(ui);
+ function check(){if(L.st==='ask')resolve(verify())}
+ function resolve(ok,noHeart){
+  L.st='fb';reveal(ok);
+  if(ok){L.ok++;L.xp+=10;S.xp+=10}else{S.miss[L.n]=(S.miss[L.n]||0)+1;if(!noHeart)loseHeart()}
+  save();bar.style.width=(L.i+1)*20+'%';
+  foot.className='foot '+(ok?'ok':'bad');
+  foot.replaceChildren(
+   h('div',{class:'fbh'},ok?'✅ ¡Muy bien! +10 XP':'💡 Casi. ¡Aprendamos juntos!'),
+   h('div',{class:'fbt'},(!ok&&e.k!=='m')?['La expresión correcta es ',h('b',{},pretty(e.a)),'. ']:'',e.why,ok?'':' Recuerda: x es un número cualquiera.'),
+   h('button',{class:'btn'+(ok?'':' orange'),onclick:next},L.i===4?'Ver resumen':'Continuar'));
+  body.querySelector('.mini').innerHTML=fox(ok?'happy':'think');
+  if(ok)confetti(50);else{shake(body);vib()}
+  foot.scrollIntoView&&window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+ }
+ function next(){L.i++;L.i>=5?finishLesson():renderLesson()}
+ app.replaceChildren(h('div',{class:'lhead'},h('button',{class:'x','aria-label':'Salir',onclick:()=>{if(confirm('¿Salir de la lección? No se guardará el avance de esta lección.'))go('home')}},'✕'),h('div',{class:'bar'},bar),h('div',{class:'stat hearts'},'❤️ '+S.hearts)),body,foot);
+ window.scrollTo(0,0);
+}
+function finishLesson(){
+ const ok=L.ok,stars=ok===5?3:ok>=4?2:1,bonus=ok===5?20:0;
+ S.xp+=bonus;L.xp+=bonus;
+ const p=S.done[L.n]||{stars:0,best:0,tries:0};
+ S.done[L.n]={stars:Math.max(p.stars,stars),best:Math.max(p.best,ok),tries:p.tries+1};
+ touchStreak();save();
+ const n=L.n,xp=L.xp;
+ const msg=ok===5?'¡Perfecto! Dominas este tema. Bono de +20 XP 🎉':ok>=3?'¡Muy bien! Repasa lo que fallaste cuando quieras.':'Cada error enseña algo. Repite el nivel cuando quieras, ¡tú puedes!';
+ const box=(i,t,v)=>h('div',{class:'box'},i+' '+t,h('b',{},v));
+ app.replaceChildren(h('div',{class:'main center'},h('div',{class:'big',html:fox('happy')}),h('h1',{},ok>=3?'¡Nivel completado!':'¡Buen intento!'),h('div',{class:'stars',style:'font-size:34px'},'⭐'.repeat(stars)+'☆'.repeat(3-stars)),h('div',{class:'grid2'},box('🎯','Aciertos',ok+' de 5'),box('⭐','XP ganados','+'+xp),box('🔥','Racha',curStreak()+' día(s)'),box('❤️','Vidas',S.hearts)),h('p',{},msg),h('button',{class:'btn',onclick:()=>go('home')},'Continuar'),h('button',{class:'btn ghost',onclick:()=>startLesson(n)},'Repetir nivel')));
+ if(ok>=3)confetti(150);
+}
+
+/* ========== Progreso y ayuda ========== */
+function progView(){
+ const total=Object.keys(S.done).length;
+ const rev=LEVELS.filter(l=>S.miss[l.n]).sort((a,b)=>S.miss[b.n]-S.miss[a.n]);
+ shell(h('h1',{},'Mi progreso'),h('div',{class:'grid2'},h('div',{class:'box'},'⭐ XP total',h('b',{},S.xp)),h('div',{class:'box'},'🔥 Racha',h('b',{},curStreak()+' día(s)'))),
+  h('h2',{},'Resultados por nivel ('+total+' de 5)'),
+  LEVELS.map(l=>{const d=S.done[l.n];return h('div',{class:'card row'},h('div',{class:'bdg',style:d?'':'background:#cfd6de'},d?'✓':l.n),h('div',{class:'grow'},h('b',{},'Nivel '+l.n+': '+l.name),h('div',{class:'mut'},d?'Mejor: '+d.best+' de 5 · '+'⭐'.repeat(d.stars)+' · intentos: '+d.tries:'Sin intentar')))}),
+  h('h2',{},'Conceptos para repasar'),
+  rev.length?rev.map(l=>h('div',{class:'card'},h('b',{},'Nivel '+l.n+': '+l.name),h('div',{class:'mut'},'Errores: '+S.miss[l.n]+'. Repite el nivel para reforzarlo.'))):h('p',{class:'mut'},'¡Aún no tienes conceptos pendientes!'),
+  h('button',{class:'btn red',onclick:()=>{if(confirm('¿Borrar todo tu progreso, XP y racha?')){S=def();daily();save();toast('Datos reiniciados');go('home')}}},'Reiniciar mis datos'));
+}
+function helpView(){
+ shell(h('div',{class:'hero'},h('div',{class:'mini',html:fox('happy')}),h('div',{class:'bubble'},'Aquí tienes una guía rápida.')),
+  h('div',{class:'card'},h('b',{},'¿Qué es x?'),h('p',{},'La letra x representa un número cualquiera. Con ella escribimos frases como «un número aumentado en 7» → x + 7.')),
+  h('div',{class:'card'},h('b',{},'¿Cómo se juega?'),h('p',{},'Cada nivel tiene 5 ejercicios. Ganas 10 XP por acierto, y +20 XP si aciertas todos. Si fallas, ves la explicación y continúas: aquí equivocarse es aprender.')),
+  h('div',{class:'card'},h('b',{},'Vidas y racha'),h('p',{},'Tienes 3 ❤️ por día. Si se acaban, puedes seguir practicando. Practica cada día para mantener tu racha 🔥.')),
+  h('div',{class:'card'},h('b',{},'Sin internet'),h('p',{},'Después de abrirla una vez con conexión, la app funciona 100 % sin internet.')),
+  inst&&h('button',{class:'btn',onclick:()=>{inst.prompt();inst=null}},'Instalar la app'),
+  h('button',{class:'btn blue',onclick:()=>tutorial(0)},'Ver tutorial otra vez'));
+}
+
+/* ========== Inicio ========== */
+daily();
+S.tutorial?go('home'):tutorial(0);
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body>
+</html>
