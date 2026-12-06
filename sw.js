@@ -1,4 +1,4 @@
-const CACHE = 'traductor-algebraico-v2'; // súbele el número (v2, v3...) cada vez que cambies archivos
+const CACHE = 'zetax-traductor-v3'; // súbele el número (v4, v5...) cada vez que cambies archivos
 const FILES = [
   "./",
   "./index.html",
@@ -24,7 +24,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE && (k.startsWith('zetax-traductor-') || k === 'traductor-algebraico-v2')).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

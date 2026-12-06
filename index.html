@@ -178,7 +178,7 @@ const LEVELS=[
  W('el doble de un número, aumentado en 9','2*x+9','Doble de x: 2x. Aumentado en 9: 2x + 9.')]},
 {n:4,name:'Paréntesis',desc:'Cuando se opera con toda una suma o diferencia, esta va entre paréntesis.',ej:['el triple de la suma de un número y 5','3(x + 5)'],ex:[
  C('el triple de la suma de un número y 5','3*(x+5)',['3*x+5','x+15','15*x'],'«El triple de la suma»: primero se suma (x + 5) y esa suma se multiplica por 3. Se necesita paréntesis: 3(x + 5).'),
- C('el triple de un número aumentado en 5','3*x+5',['3*(x+5)','x+15','5*x+3'],'Aquí solo el número se triplica y luego se suma 5: 3x + 5. En 3(x + 5) se triplica toda la suma.'),
+ C('el triple de un número, aumentado en 5','3*x+5',['3*(x+5)','x+15','5*x+3'],'Aquí solo el número se triplica y luego se suma 5: 3x + 5. En 3(x + 5) se triplica toda la suma.'),
  B('el doble de la diferencia entre un número y 1','2*(x-1)',['1',')','2','-','(','x','+'],'«El doble de la diferencia»: la resta x − 1 va entre paréntesis y se multiplica por 2: 2(x − 1).'),
  M([['el doble de la suma de un número y 3','2*(x+3)'],['el doble de un número, aumentado en 3','2*x+3'],['la mitad de la suma de un número y 6','(x+6)/2']],'Si la frase dice «de la suma» o «de la diferencia», esa operación va entre paréntesis. La mitad de la suma: (x + 6)/2.'),
  W('el cuádruple de la suma de un número y 2','4*(x+2)','Primero la suma x + 2 entre paréntesis y todo se multiplica por 4: 4(x + 2). También se acepta 4x + 8, que es equivalente.')]},
@@ -193,7 +193,8 @@ const prep=e=>{const c=Object.assign({},e);if(e.k==='c')c.opts=shuffle(e.o);if(e
 
 /* ========== Navegación ========== */
 let tab='home',L=null,inst=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;if(tab==='help'&&!L)go('help')});
+window.addEventListener('appinstalled',()=>{inst=null;toast('¡App instalada! 🎉');if(tab==='help'&&!L)go('help')});
 const top=()=>h('div',{class:'top'},h('div',{class:'stat'},'🔥 '+curStreak()),h('div',{class:'stat'},'⭐ '+S.xp+' XP'),h('div',{class:'stat hearts'},'❤️ '+S.hearts));
 const nav=()=>h('nav',{class:'nav'},[['home','🏠','Aprender'],['prog','📊','Progreso'],['help','❓','Ayuda']].map(([k,i,t])=>h('button',{class:tab===k?'on':'',onclick:()=>go(k)},h('span',{},i),t)));
 function shell(...c){app.replaceChildren(top(),h('div',{class:'main'},...c),nav());window.scrollTo(0,0)}
@@ -310,13 +311,20 @@ function progView(){
   rev.length?rev.map(l=>h('div',{class:'card'},h('b',{},'Nivel '+l.n+': '+l.name),h('div',{class:'mut'},'Errores: '+S.miss[l.n]+'. Repite el nivel para reforzarlo.'))):h('p',{class:'mut'},'¡Aún no tienes conceptos pendientes!'),
   h('button',{class:'btn red',onclick:()=>{if(confirm('¿Borrar todo tu progreso, XP y racha?')){S=def();daily();save();toast('Datos reiniciados');go('home')}}},'Reiniciar mis datos'));
 }
+function installCard(){
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ if(standalone)return h('div',{class:'card'},h('b',{},'App instalada ✅'),h('p',{},'Ya estás usando la app desde tu pantalla de inicio.'));
+ if(inst)return h('button',{class:'btn',onclick:()=>{const p=inst;p.prompt();p.userChoice.catch(()=>{}).then(()=>{inst=null;if(tab==='help'&&!L)go('help')})}},'Instalar la app');
+ return h('div',{class:'card'},h('b',{},'Instalar la app'),h('p',{},ios?'En iPhone o iPad: toca el botón Compartir (⬆️) y elige «Añadir a pantalla de inicio».':'Abre esta página en Chrome (no desde WhatsApp) y usa el menú ⋮ → «Instalar aplicación» o «Añadir a pantalla de inicio». Si no aparece, espera unos segundos con conexión y vuelve a entrar a esta pestaña.'));
+}
 function helpView(){
  shell(h('div',{class:'hero'},h('div',{class:'mini',html:fox('glasses')}),h('div',{class:'bubble'},'Aquí tienes una guía rápida.')),
   h('div',{class:'card'},h('b',{},'¿Qué es x?'),h('p',{},'La letra x representa un número cualquiera. Con ella escribimos frases como «un número aumentado en 7» → x + 7.')),
   h('div',{class:'card'},h('b',{},'¿Cómo se juega?'),h('p',{},'Cada nivel tiene 5 ejercicios. Ganas 10 XP por acierto, y +20 XP si aciertas todos. Si fallas, ves la explicación y continúas: aquí equivocarse es aprender.')),
   h('div',{class:'card'},h('b',{},'Vidas y racha'),h('p',{},'Tienes 3 ❤️ por día. Si se acaban, puedes seguir practicando. Practica cada día para mantener tu racha 🔥.')),
   h('div',{class:'card'},h('b',{},'Sin internet'),h('p',{},'Después de abrirla una vez con conexión, la app funciona 100 % sin internet.')),
-  inst&&h('button',{class:'btn',onclick:()=>{inst.prompt();inst=null}},'Instalar la app'),
+  installCard(),
   h('button',{class:'btn blue',onclick:()=>tutorial(0)},'Ver tutorial otra vez'));
 }
 
