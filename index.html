@@ -8,7 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Traductor Algebraico</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="img/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <style>
 :root{--g:#58cc02;--gd:#46a302;--b:#1cb0f6;--bd:#1899d6;--y:#ffc800;--yd:#e0a800;--o:#ff9600;--od:#d97d00;--r:#ff4b4b;--ink:#2b3a4a;--mut:#7b8794;--bg:#f3f8ff;--line:#e3eaf3}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -27,8 +28,10 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito","S
 .card{background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:20px;padding:14px;margin-bottom:12px}
 .row{display:flex;align-items:center;gap:12px}.grow{flex:1}.mut{color:var(--mut);font-size:14px;font-weight:700}
 .hero{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.mini{width:84px;flex:none}.mini svg,.big svg{width:100%;height:auto;display:block}
-.big{width:170px;margin:10px auto}
+.mini{width:92px;flex:none}.mini img{width:100%;height:auto;display:block;filter:drop-shadow(0 4px 4px rgba(0,0,0,.15))}
+.big{height:230px;margin:6px auto;display:flex;justify-content:center}.big img{height:100%;width:auto;filter:drop-shadow(0 6px 6px rgba(0,0,0,.15))}
+.logo{width:210px;margin:4px auto 10px}.logo img{width:100%;height:auto;display:block}
+img{-webkit-user-drag:none;user-select:none}
 .bubble{position:relative;flex:1;background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;font-weight:800;line-height:1.35}
 .bubble:before{content:"";position:absolute;left:-10px;top:26px;width:16px;height:16px;background:#fff;border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
 .bubble small{display:block;color:var(--mut);font-weight:800;margin-bottom:4px}
@@ -110,10 +113,9 @@ function toast(t){const e=h('div',{class:'toast'},t);document.body.append(e);set
 function pretty(s){return s.replace(/\*/g,'').replace(/\^2/g,'²').replace(/\s*([+-])\s*/g,(m,o)=>' '+(o==='-'?'−':'+')+' ')}
 
 /* ========== Mascota (SVG incrustado) ========== */
-function fox(mood){
- const m={happy:'M48 90Q60 103 72 90',think:'M52 93Q60 95 68 91',sad:'M50 97Q60 87 70 97'}[mood||'happy'];
- return '<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="111" rx="34" ry="6" fill="#0002"/><path d="M20 52L26 8L58 30Z" fill="#ff8a1f"/><path d="M100 52L94 8L62 30Z" fill="#ff8a1f"/><path d="M28 40L30 20L45 31Z" fill="#ffd2a6"/><path d="M92 40L90 20L75 31Z" fill="#ffd2a6"/><path d="M12 64Q12 28 60 28Q108 28 108 64Q108 102 60 106Q12 102 12 64Z" fill="#ff8a1f"/><path d="M16 70Q40 62 60 84Q80 62 104 70Q98 102 60 106Q22 102 16 70Z" fill="#fff"/><circle cx="42" cy="60" r="9" fill="#fff"/><circle cx="78" cy="60" r="9" fill="#fff"/><circle cx="44" cy="62" r="5" fill="#2b3a4a"/><circle cx="80" cy="62" r="5" fill="#2b3a4a"/><circle cx="46" cy="60" r="1.8" fill="#fff"/><circle cx="82" cy="60" r="1.8" fill="#fff"/><ellipse cx="60" cy="81" rx="7" ry="5" fill="#2b3a4a"/><path d="'+m+'" fill="none" stroke="#2b3a4a" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="38" r="9" fill="#ffc800"/><text x="60" y="43" font-size="13" font-weight="900" text-anchor="middle" fill="#2b3a4a" font-family="Arial">x</text></svg>';
-}
+const POSES={happy:'feliz',think:'piensa',cheer:'celebra',wink:'guino',board:'pizarra',laptop:'laptop',glasses:'gafas'};
+function fox(mood){return '<img src="img/zeta-'+POSES[mood||'happy']+'.png" alt="Zeta, el zorro" draggable="false">'}
+const LOGO='<img src="img/logo.png" alt="ZetaX Traductor Algebraico" draggable="false">';
 
 /* ========== Confeti ========== */
 function confetti(n){
@@ -201,7 +203,7 @@ function go(v){daily();tab=v;L=null;({home:homeView,prog:progView,help:helpView}
 function tutorial(s){
  const T=[['¡Hola, soy Zeta!','Te ayudo a traducir frases de la vida diaria al lenguaje algebraico.'],['La letra x','x representa un número cualquiera. Por ejemplo, «un número aumentado en 7» se escribe x + 7.'],['Aprende sin presión','Cada lección tiene 5 ejercicios. Si fallas, te explico por qué y sigues. ¡Gana XP, racha 🔥 y estrellas!']];
  const end=()=>{S.tutorial=true;save();go('home')};
- app.replaceChildren(h('div',{class:'main center',style:'padding-top:40px'},h('div',{class:'big',html:fox(s===1?'think':'happy')}),h('h1',{},T[s][0]),h('p',{},T[s][1]),h('div',{class:'dots'},T.map((_,i)=>h('i',{class:i===s?'on':''}))),h('button',{class:'btn',onclick:()=>s<2?tutorial(s+1):end()},s<2?'Siguiente':'¡Empezar!'),s<2&&h('button',{class:'btn ghost',onclick:end},'Omitir tutorial')));
+ app.replaceChildren(h('div',{class:'main center',style:'padding-top:30px'},s===0&&h('div',{class:'logo',html:LOGO}),h('div',{class:'big',html:fox(['happy','board','laptop'][s])}),h('h1',{},T[s][0]),h('p',{},T[s][1]),h('div',{class:'dots'},T.map((_,i)=>h('i',{class:i===s?'on':''}))),h('button',{class:'btn',onclick:()=>s<2?tutorial(s+1):end()},s<2?'Siguiente':'¡Empezar!'),s<2&&h('button',{class:'btn ghost',onclick:end},'Omitir tutorial')));
 }
 
 /* ========== Inicio: mapa de niveles ========== */
@@ -214,7 +216,7 @@ function homeView(){
   const nd=h('button',{class:'node '+(done?'done':open?'':'locked')+(now?' now':''),'aria-label':'Nivel '+l.n,onclick:()=>open?sheet(l):(shake(nd),toast('Completa el nivel anterior para desbloquearlo 🔒'))},done?'✓':open?String(l.n):'🔒');
   return h('div',{class:'nw',style:'transform:translateX('+off[l.n-1]+'px)'},now&&h('div',{class:'go'},'¡EMPIEZA!'),nd,h('div',{class:'lbl'},l.name),done&&h('div',{class:'stars'},'⭐'.repeat(done.stars)+'☆'.repeat(3-done.stars)));
  }));
- shell(h('div',{class:'hero'},h('div',{class:'mini',html:fox('happy')}),h('div',{class:'bubble'},msg)),path);
+ shell(h('div',{class:'logo',html:LOGO}),h('div',{class:'hero'},h('div',{class:'mini',html:fox('happy')}),h('div',{class:'bubble'},msg)),path);
 }
 function sheet(l){
  const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)ov.remove()}},h('div',{class:'sheet'},h('h1',{},'Nivel '+l.n+': '+l.name),h('p',{},l.desc),h('div',{class:'ex'},'«'+l.ej[0]+'» → '+l.ej[1]),h('div',{class:'chip'},'x = un número cualquiera'),h('button',{class:'btn',onclick:()=>{ov.remove();startLesson(l.n)}},S.done[l.n]?'Repetir nivel':'Empezar'),h('button',{class:'btn ghost',onclick:()=>ov.remove()},'Cerrar')));
@@ -276,7 +278,7 @@ function renderLesson(){
    h('div',{class:'fbh'},ok?'✅ ¡Muy bien! +10 XP':'💡 Casi. ¡Aprendamos juntos!'),
    h('div',{class:'fbt'},(!ok&&e.k!=='m')?['La expresión correcta es ',h('b',{},pretty(e.a)),'. ']:'',e.why,ok?'':' Recuerda: x es un número cualquiera.'),
    h('button',{class:'btn'+(ok?'':' orange'),onclick:next},L.i===4?'Ver resumen':'Continuar'));
-  body.querySelector('.mini').innerHTML=fox(ok?'happy':'think');
+  body.querySelector('.mini').innerHTML=fox(ok?(Math.random()<.5?'cheer':'wink'):'think');
   if(ok)confetti(50);else{shake(body);vib()}
   foot.scrollIntoView&&window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
  }
@@ -293,7 +295,7 @@ function finishLesson(){
  const n=L.n,xp=L.xp;
  const msg=ok===5?'¡Perfecto! Dominas este tema. Bono de +20 XP 🎉':ok>=3?'¡Muy bien! Repasa lo que fallaste cuando quieras.':'Cada error enseña algo. Repite el nivel cuando quieras, ¡tú puedes!';
  const box=(i,t,v)=>h('div',{class:'box'},i+' '+t,h('b',{},v));
- app.replaceChildren(h('div',{class:'main center'},h('div',{class:'big',html:fox('happy')}),h('h1',{},ok>=3?'¡Nivel completado!':'¡Buen intento!'),h('div',{class:'stars',style:'font-size:34px'},'⭐'.repeat(stars)+'☆'.repeat(3-stars)),h('div',{class:'grid2'},box('🎯','Aciertos',ok+' de 5'),box('⭐','XP ganados','+'+xp),box('🔥','Racha',curStreak()+' día(s)'),box('❤️','Vidas',S.hearts)),h('p',{},msg),h('button',{class:'btn',onclick:()=>go('home')},'Continuar'),h('button',{class:'btn ghost',onclick:()=>startLesson(n)},'Repetir nivel')));
+ app.replaceChildren(h('div',{class:'main center'},h('div',{class:'big',html:fox(ok>=3?'cheer':'happy')}),h('h1',{},ok>=3?'¡Nivel completado!':'¡Buen intento!'),h('div',{class:'stars',style:'font-size:34px'},'⭐'.repeat(stars)+'☆'.repeat(3-stars)),h('div',{class:'grid2'},box('🎯','Aciertos',ok+' de 5'),box('⭐','XP ganados','+'+xp),box('🔥','Racha',curStreak()+' día(s)'),box('❤️','Vidas',S.hearts)),h('p',{},msg),h('button',{class:'btn',onclick:()=>go('home')},'Continuar'),h('button',{class:'btn ghost',onclick:()=>startLesson(n)},'Repetir nivel')));
  if(ok>=3)confetti(150);
 }
 
@@ -309,7 +311,7 @@ function progView(){
   h('button',{class:'btn red',onclick:()=>{if(confirm('¿Borrar todo tu progreso, XP y racha?')){S=def();daily();save();toast('Datos reiniciados');go('home')}}},'Reiniciar mis datos'));
 }
 function helpView(){
- shell(h('div',{class:'hero'},h('div',{class:'mini',html:fox('happy')}),h('div',{class:'bubble'},'Aquí tienes una guía rápida.')),
+ shell(h('div',{class:'hero'},h('div',{class:'mini',html:fox('glasses')}),h('div',{class:'bubble'},'Aquí tienes una guía rápida.')),
   h('div',{class:'card'},h('b',{},'¿Qué es x?'),h('p',{},'La letra x representa un número cualquiera. Con ella escribimos frases como «un número aumentado en 7» → x + 7.')),
   h('div',{class:'card'},h('b',{},'¿Cómo se juega?'),h('p',{},'Cada nivel tiene 5 ejercicios. Ganas 10 XP por acierto, y +20 XP si aciertas todos. Si fallas, ves la explicación y continúas: aquí equivocarse es aprender.')),
   h('div',{class:'card'},h('b',{},'Vidas y racha'),h('p',{},'Tienes 3 ❤️ por día. Si se acaban, puedes seguir practicando. Practica cada día para mantener tu racha 🔥.')),

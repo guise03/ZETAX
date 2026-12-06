@@ -1,5 +1,21 @@
-const CACHE = 'traductor-algebraico-v1'; // súbele el número (v2, v3...) cada vez que cambies archivos
-const FILES = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE = 'traductor-algebraico-v2'; // súbele el número (v2, v3...) cada vez que cambies archivos
+const FILES = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./img/apple-touch-icon.png",
+  "./img/icon-192.png",
+  "./img/icon-512.png",
+  "./img/icon-maskable-512.png",
+  "./img/logo.png",
+  "./img/zeta-celebra.png",
+  "./img/zeta-feliz.png",
+  "./img/zeta-gafas.png",
+  "./img/zeta-guino.png",
+  "./img/zeta-laptop.png",
+  "./img/zeta-piensa.png",
+  "./img/zeta-pizarra.png"
+];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
