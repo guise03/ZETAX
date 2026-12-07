@@ -1,4 +1,4 @@
-const CACHE = 'zetax-traductor-v3'; // súbele el número (v4, v5...) cada vez que cambies archivos
+const CACHE = 'zetax-traductor-v4'; // súbele el número (v5, v6...) cada vez que cambies archivos
 const FILES = [
   "./",
   "./index.html",
